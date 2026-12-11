@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "author": "The Core - Smart Fertigation",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 60, "left": 0, "attrs": {} },
+
+    { "type": "wokwi-lcd2004", "id": "lcd", "top": -230, "left": -140, "attrs": { "pins": "i2c", "background": "green" } },
+
+    { "type": "wokwi-potentiometer", "id": "pot_soil", "top": -150, "left": -320, "attrs": { "label": "Soil Moisture (GPIO 34)" } },
+    { "type": "wokwi-photoresistor-sensor", "id": "ldr_mod", "top": -30, "left": -380, "attrs": { "label": "Daylight LDR (GPIO 35)" } },
+    { "type": "wokwi-potentiometer", "id": "pot_ec", "top": 80, "left": -320, "attrs": { "label": "EC / TDS Probe (GPIO 32)" } },
+    { "type": "wokwi-potentiometer", "id": "pot_ph", "top": 190, "left": -320, "attrs": { "label": "pH Probe (GPIO 33)" } },
+
+    { "type": "wokwi-relay-module", "id": "relay_main", "top": -140, "left": 240, "attrs": { "label": "Main Water Pump (GPIO 26)" } },
+    { "type": "wokwi-relay-module", "id": "relay_npk", "top": -20, "left": 240, "attrs": { "label": "NPK Nutrient Pump (GPIO 18)" } },
+    { "type": "wokwi-relay-module", "id": "relay_ph", "top": 100, "left": 240, "attrs": { "label": "pH-Down Pump (GPIO 19)" } },
+
+    { "type": "wokwi-led", "id": "pump_led_main", "top": -145, "left": 430, "attrs": { "color": "blue", "label": "Water Pump ON" } },
+    { "type": "wokwi-resistor", "id": "r_pump_main", "top": -90, "left": 425, "attrs": { "value": "220" } },
+
+    { "type": "wokwi-led", "id": "pump_led_npk", "top": -25, "left": 430, "attrs": { "color": "green", "label": "NPK Dosing ON" } },
+    { "type": "wokwi-resistor", "id": "r_pump_npk", "top": 30, "left": 425, "attrs": { "value": "220" } },
+
+    { "type": "wokwi-led", "id": "pump_led_ph", "top": 95, "left": 430, "attrs": { "color": "yellow", "label": "pH-Down ON" } },
+    { "type": "wokwi-resistor", "id": "r_pump_ph", "top": 150, "left": 425, "attrs": { "value": "220" } },
+
+    { "type": "wokwi-led", "id": "led_green", "top": 230, "left": 230, "attrs": { "color": "green", "label": "Active" } },
+    { "type": "wokwi-led", "id": "led_red", "top": 230, "left": 285, "attrs": { "color": "red", "label": "Standby" } },
+    { "type": "wokwi-resistor", "id": "r_green", "top": 285, "left": 225, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "r_red", "top": 285, "left": 280, "attrs": { "value": "220" } },
+    { "type": "wokwi-buzzer", "id": "bz", "top": 220, "left": 340, "attrs": { "volume": "0.4" } },
+
+    { "type": "wokwi-pushbutton", "id": "btn_crop", "top": 310, "left": -50, "attrs": { "color": "blue", "label": "Next Crop" } },
+    { "type": "wokwi-pushbutton", "id": "btn_ai", "top": 310, "left": 60, "attrs": { "color": "yellow", "label": "Ask Gemini AI" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "lcd:VCC", "esp:5V", "red", [] ],
+    [ "lcd:GND", "esp:GND.1", "black", [] ],
+    [ "lcd:SDA", "esp:21", "green", [] ],
+    [ "lcd:SCL", "esp:22", "yellow", [] ],
+
+    [ "pot_soil:VCC", "esp:3V3", "red", [] ],
+    [ "pot_soil:GND", "esp:GND.1", "black", [] ],
+    [ "pot_soil:SIG", "esp:34", "blue", [] ],
+
+    [ "ldr_mod:VCC", "esp:3V3", "red", [] ],
+    [ "ldr_mod:GND", "esp:GND.1", "black", [] ],
+    [ "ldr_mod:AO", "esp:35", "yellow", [] ],
+
+    [ "pot_ec:VCC", "esp:3V3", "red", [] ],
+    [ "pot_ec:GND", "esp:GND.1", "black", [] ],
+    [ "pot_ec:SIG", "esp:32", "cyan", [] ],
+
+    [ "pot_ph:VCC", "esp:3V3", "red", [] ],
+    [ "pot_ph:GND", "esp:GND.1", "black", [] ],
+    [ "pot_ph:SIG", "esp:33", "purple", [] ],
+
+    [ "relay_main:VCC", "esp:5V", "red", [] ],
+    [ "relay_main:GND", "esp:GND.2", "black", [] ],
+    [ "relay_main:IN", "esp:26", "green", [] ],
+    [ "relay_main:COM", "esp:5V", "red", [] ],
+    [ "relay_main:NO", "pump_led_main:A", "blue", [] ],
+    [ "pump_led_main:C", "r_pump_main:1", "black", [] ],
+    [ "r_pump_main:2", "esp:GND.2", "black", [] ],
+
+    [ "relay_npk:VCC", "esp:5V", "red", [] ],
+    [ "relay_npk:GND", "esp:GND.2", "black", [] ],
+    [ "relay_npk:IN", "esp:18", "orange", [] ],
+    [ "relay_npk:COM", "esp:5V", "red", [] ],
+    [ "relay_npk:NO", "pump_led_npk:A", "green", [] ],
+    [ "pump_led_npk:C", "r_pump_npk:1", "black", [] ],
+    [ "r_pump_npk:2", "esp:GND.2", "black", [] ],
+
+    [ "relay_ph:VCC", "esp:5V", "red", [] ],
+    [ "relay_ph:GND", "esp:GND.2", "black", [] ],
+    [ "relay_ph:IN", "esp:19", "magenta", [] ],
+    [ "relay_ph:COM", "esp:5V", "red", [] ],
+    [ "relay_ph:NO", "pump_led_ph:A", "yellow", [] ],
+    [ "pump_led_ph:C", "r_pump_ph:1", "black", [] ],
+    [ "r_pump_ph:2", "esp:GND.2", "black", [] ],
+
+    [ "esp:25", "led_green:A", "green", [] ],
+    [ "led_green:C", "r_green:1", "black", [] ],
+    [ "r_green:2", "esp:GND.3", "black", [] ],
+
+    [ "esp:27", "led_red:A", "red", [] ],
+    [ "led_red:C", "r_red:1", "black", [] ],
+    [ "r_red:2", "esp:GND.3", "black", [] ],
+
+    [ "esp:15", "bz:2", "gold", [] ],
+    [ "bz:1", "esp:GND.3", "black", [] ],
+
+    [ "esp:13", "btn_crop:1.l", "blue", [] ],
+    [ "btn_crop:2.l", "esp:GND.3", "black", [] ],
+
+    [ "esp:14", "btn_ai:1.l", "yellow", [] ],
+    [ "btn_ai:2.l", "esp:GND.3", "black", [] ]
+  ]
+}10:08 11-12-2026
